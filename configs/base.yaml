@@ -4,7 +4,7 @@
 
 project:
   name: sigmoid-attention-study
-  output_dir: runs          # override with --output-dir (e.g. a Google Drive path)
+  output_dir: runs          # override with --output-dir (persistent cloud path)
   cache_dir: cache          # tokenised .npy cache (safe to delete)
   tensorboard: false
 
@@ -48,7 +48,7 @@ data:
   cache_dir: cache
   max_train_tokens: null    # e.g. 700000 for a fast smoke test
   max_eval_tokens: null
-  hf_cache_dir: null        # set to a Drive path to persist the HF download
+  hf_cache_dir: null        # set to a persistent path to keep the HF download
   synthetic_vocab_size: 1024
   synthetic_train_tokens: 200000
   synthetic_eval_tokens: 40000
@@ -56,7 +56,7 @@ data:
 train:
   epochs: 10
   max_steps: null           # hard budget in optimizer steps (smoke test)
-  max_seconds: null         # graceful stop, resumable (Colab time budget)
+  max_seconds: null         # graceful stop, resumable (cloud session budget)
   lr: 3.0e-4
   min_lr_ratio: 0.1
   warmup_steps: 100
@@ -66,7 +66,7 @@ train:
   grad_clip: 1.0
   grad_accum_steps: 1
   log_every: 20
-  checkpoint_every_steps: null   # periodic step checkpoints (Drive I/O heavy)
+  checkpoint_every_steps: null   # periodic step checkpoints (slow on network disks)
   checkpoint_every_epochs: 1
   keep_epoch_checkpoints: 1
   save_optimizer: true      # last.pt keeps AdamW state so runs can resume

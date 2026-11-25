@@ -1,0 +1,78 @@
+project:
+  name: sigmoid-attention-study
+  output_dir: /mnt/workspace/sigmoid-atten/runs
+  cache_dir: cache
+  tensorboard: false
+  root: /mnt/workspace/sigmoid-atten
+seed: 42
+device: auto
+dtype: auto
+model:
+  d_model: 256
+  n_layers: 4
+  n_heads: 4
+  d_ff: 1024
+  max_seq_len: 256
+  dropout: 0.1
+  attention_dropout: 0.1
+  emb_dropout: 0.1
+  pos_emb: learned
+  tie_embeddings: true
+  qkv_bias: true
+  out_bias: true
+  init_std: 0.02
+  ln_eps: 1.0e-05
+  attention_type: sigmoid
+  attn:
+    temperature: 1.0
+    learnable_temperature: true
+    tau_min: 0.05
+    eps: 1.0e-06
+    mask_value: -10000.0
+    gate_bias_init: 0.0
+    gate_init_std: 0.02
+data:
+  path: Salesforce/wikitext
+  name: wikitext-2-raw-v1
+  tokenizer: gpt2
+  block_size: 256
+  batch_size: 16
+  add_eos: true
+  cache: true
+  cache_dir: cache
+  max_train_tokens: null
+  max_eval_tokens: null
+  hf_cache_dir: null
+  synthetic_vocab_size: 1024
+  synthetic_train_tokens: 200000
+  synthetic_eval_tokens: 40000
+train:
+  epochs: 10
+  max_steps: null
+  max_seconds: null
+  lr: 0.0003
+  min_lr_ratio: 0.1
+  warmup_steps: 100
+  lr_schedule: cosine
+  weight_decay: 0.01
+  betas:
+  - 0.9
+  - 0.95
+  grad_clip: 1.0
+  grad_accum_steps: 1
+  log_every: 20
+  checkpoint_every_steps: null
+  checkpoint_every_epochs: 1
+  keep_epoch_checkpoints: 1
+  save_optimizer: true
+  early_stop_patience: 0
+  allow_tf32: true
+eval:
+  batch_size: 32
+  max_batches: null
+  attention_batches: 8
+  attention_batch_size: 8
+  sparsity_threshold: 0.001
+  latency_warmup: 10
+  latency_iters: 50
+exp_name: sigmoid

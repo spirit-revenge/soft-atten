@@ -5,9 +5,10 @@ attention mechanisms** in otherwise *identical* decoder-only Transformer languag
 models on WikiText-2, and reports language-modelling quality, training stability,
 computational efficiency and attention-distribution statistics.
 
-Built for **Google Colab Free (T4, 16 GB)**: mixed precision, ~4 GB peak memory,
-per-epoch checkpoints, resumable runs and a `--time-budget-min` switch so a
-multi-hour experiment grid can be split across several free sessions.
+Built for a **single 16 GB GPU** — Google Colab Free (T4) or an Alibaba Cloud
+**PAI-DSW** GPU instance: mixed precision, ~4 GB peak memory, per-epoch
+checkpoints, resumable runs and a `--time-budget-min` switch so a multi-hour
+experiment grid can be split across several sessions.
 
 > **No result in this repository is fabricated.** `results/` only ever contains
 > artefacts produced by actually running the code. Run the grid first, then the
@@ -56,7 +57,9 @@ printed as `params_by_mechanism` in every `results.json`.
 
 ---
 
-## 2. Quick start on Colab Free
+## 2. Quick start: Google Colab Free / Alibaba Cloud PAI-DSW
+
+### Colab Free
 
 1. Open `notebooks/colab_quickstart.ipynb` in Colab, `Runtime → Change runtime type → T4 GPU`.
 2. Upload the project folder to `MyDrive/sigmoid-atten` (or clone it with `REPO_URL`).
@@ -98,6 +101,64 @@ Practical notes:
   use Drive's "Stream files" mode.
 * If the cells report "Project not found on the Colab VM", the code is only on
   your Mac — clone it or copy it to Drive first.
+
+### Alibaba Cloud PAI-DSW (阿里云 DSW Lab)
+
+DSW gives you a JupyterLab IDE at
+`https://dsw-gateway-<region>.data.aliyun.com/dsw-<id>/lab`; the instance's
+working directory `/mnt/workspace` is **persistent** (it survives a stop/restart
+of the instance), and there is no Google Drive to mount. Everything below runs
+from JupyterLab's Terminal or from notebook cells.
+
+1. **Put the project under `/mnt/workspace`** (upload the zip in JupyterLab's file
+   browser, then in a terminal):
+
+   ```bash
+   cd /mnt/workspace
+   unzip sigmoid-atten-dsw.zip          # -> /mnt/workspace/sigmoid-atten
+   cd sigmoid-atten
+   ```
+
+2. **Open `notebooks/dsw_quickstart.ipynb`** and run the cells top to bottom. It
+   checks the GPU, installs only the missing packages, switches Hugging Face to
+   the `hf-mirror.com` mirror, pre-downloads and pre-tokenises WikiText-2, runs
+   the tests/smoke tests, then the 15-run grid with a resumable time budget.
+
+3. **Or from a shell** (same steps, explicit):
+
+   ```bash
+   cd /mnt/workspace/sigmoid-atten
+   python scripts/setup_dsw.py --install --download     # deps + mirror + token cache
+
+   python -m pytest tests -q
+   python experiments/run_all.py --smoke --seeds 42 --output-dir runs_smoke
+
+   python experiments/run_all.py --seeds 42 123 2026 --epochs 10 \
+       --output-dir /mnt/workspace/sigmoid-atten/runs \
+       --backup-dir /mnt/workspace/sigmoid-atten/backup \
+       --time-budget-min 240
+
+   python experiments/collect_results.py --runs runs --out results
+   python visualization/make_figures.py --runs runs --out results/figures
+   ```
+
+DSW-specific notes:
+
+* **GPU is auto-detected** (`bf16` → `fp16` + `GradScaler` → `fp32`); pick a GPU
+  spec in the DSW console if `torch.cuda.is_available()` is `False`.
+* **Network:** `huggingface.co` is unreachable from mainland China. On DSW the
+  code sets `HF_ENDPOINT=https://hf-mirror.com` automatically (override with
+  `--hf-endpoint`); pip uses the Aliyun mirror, `--pip-index` to override.
+  `HF_HOME` points at `<project>/cache/hf`, so the tokenizer/dataset download
+  happens once and is reused after a restart.
+* **Persistence:** keep `--output-dir` and `--backup-dir` under `/mnt/workspace`.
+  Every entry point warns (`utils.env.persistence_warning`) when a path is
+  outside it; `--backup-dir` copies the small report-critical artefacts after
+  every run, so tables/figures can be rebuilt even if checkpoints are lost.
+* **Session budget:** DSW instances also stop; `--time-budget-min` stops cleanly
+  between runs and a re-run resumes from `last.pt`.
+* Checkpoints are ~260 MB/run ⇒ ~4 GB for the whole grid; `DONE` runs can drop
+  `last.pt`.
 
 ### Or from a shell
 
@@ -153,8 +214,8 @@ python experiments/run_experiment.py --attention softmax --eval-only      # re-d
 | temperature sweep (3 τ × 1 seed) | ~30–45 min |
 | disk per run | `last.pt` 195 MB + `best.pt` 65 MB (≈ 4 GB for the grid) |
 
-Measure your own numbers with `python scripts/check_env.py` (prints tokens/s and
-an ETA for the whole grid).
+Measure your own numbers with `python scripts/check_env.py` (prints the runtime,
+persistence status, tokens/s and an ETA for the whole grid).
 
 ---
 
@@ -189,11 +250,13 @@ visualization/
   plots.py              the nine figures
   make_figures.py       CLI
 notebooks/
-  colab_quickstart.ipynb
+  colab_quickstart.ipynb  Google Colab (Drive mount)
+  dsw_quickstart.ipynb    Aliyun PAI-DSW (/mnt/workspace, HF mirror, one-shot setup)
 scripts/
-  check_env.py          environment + mount status + throughput + ETA probe
+  setup_dsw.py          DSW bootstrap: missing packages, mirrors, token cache, dirs
+  check_env.py          environment + persistence + throughput + ETA probe
   sync_results.py       idempotent copy of small artefacts to a persistent dir
-tests/                  pytest suite (masking, gradients, packing, resume, ...)
+tests/                  pytest suite (masking, gradients, packing, resume, env, ...)
 ```
 
 > Note: the spec's `datasets/` directory is called `data/` here so the local
@@ -220,7 +283,7 @@ tests/                  pytest suite (masking, gradients, packing, resume, ...)
 
 ---
 
-## 5. Checkpoints, resume, and the Colab session budget
+## 5. Checkpoints, resume, and the cloud session budget
 
 Every run directory (`<runs>/<exp_name>/seed<seed>/`) contains:
 
@@ -252,11 +315,13 @@ Every run directory (`<runs>/<exp_name>/seed<seed>/`) contains:
 
 ### 5b. Backups that survive a disconnect
 
-If the runs directory is on the ephemeral VM disk (`/content`), a disconnect
-takes the checkpoints **and** the results with it. Two mechanisms protect you:
+If the runs directory is on the ephemeral VM disk (`/content` on Colab, anything
+outside `/mnt/workspace` on DSW), stopping/releasing the instance takes the
+checkpoints **and** the results with it. Two mechanisms protect you:
 
 * every entry point prints a loud warning when the output directory is not under
-  `/content/drive/` (`utils.env.persistence_warning`);
+  the persistent root (`utils.env.persistence_warning`: Drive on Colab,
+  `/mnt/workspace` on DSW);
 * `--backup-dir DIR` copies the small, report-critical files of **every run right
   after it finishes**:
 
@@ -267,7 +332,8 @@ trainer_state.json  train.log  attention_maps.npz      (~0.3 MB per run)
 
   The 200 MB `last.pt` is not copied (use `scripts/sync_results.py
   --include-checkpoints` if you really want it). Resuming training still needs
-  the checkpoint, so keep `RUNS_DIR` on Drive as well.
+  the checkpoint, so keep `RUNS_DIR` on the persistent volume (Drive / `/mnt/workspace`)
+  as well.
 
 Because `results.json`, `metrics.csv` and `attention_maps.npz` are enough for the
 tables and all nine figures, a backup alone can rebuild the report:
@@ -373,6 +439,8 @@ python -m pytest tests -q
   early stopping.
 * `test_evaluation.py` — token-weighted loss on a uniform model equals `log(V)`,
   `max_batches`, mode restoration, attention-statistic ranges, convergence step.
+* `test_env.py` — cloud-runtime detection (Colab / PAI-DSW / local), persistent
+  path checks, the DSW "outside /mnt/workspace" warning, and HF-mirror precedence.
 
 ---
 
@@ -425,6 +493,9 @@ differences:
 | `time budget` stop | expected; run again to continue (`results.json` only appears for finished runs) |
 | Drive slow / full | `--set train.checkpoint_every_epochs=2`; delete `last.pt` of DONE runs; or train to `/content/runs` and copy `results/` |
 | outputs vanish after reconnect | the run dir was on `/content` (see the warning at start-up). Keep `--output-dir` under `/content/drive/...`; results can be recovered from `--backup-dir` even if checkpoints are gone |
-| tokenizer download blocked | set `HF_HOME` to a persistent dir and retry, or pre-download `gpt2` |
+| tokenizer / WikiText download blocked | `python scripts/setup_dsw.py --download` (sets `HF_ENDPOINT=https://hf-mirror.com`), or set `HF_HOME` to a persistent dir and retry |
+| DSW: `cuda: False` | pick a GPU spec for the instance in the DSW console, restart, re-run cell 1 |
+| DSW: outputs vanished after the instance was released | they were outside `/mnt/workspace`; see the start-up warning and re-run with `--output-dir /mnt/workspace/sigmoid-atten/runs` |
+| DSW: pip very slow | `export PIP_INDEX_URL=https://mirrors.cloud.aliyuncs.com/pypi/simple/` (internal, fastest) and re-run `setup_dsw.py --install` |
 | NaN loss at the very start | check `nan_events`; the trainer skips non-finite batches and continues |
 | GPU not used | `--device cuda`; verify with `python scripts/check_env.py` |

@@ -9,3 +9,7 @@ results/figures/
 *.egg-info/
 .ipynb_checkpoints/
 data/cache/
+.uv-cache/
+sigmoid-atten-dsw.zip
+runs_pipeline*/
+logs/

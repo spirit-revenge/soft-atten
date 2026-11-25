@@ -1,19 +1,20 @@
 #!/usr/bin/env python
 """Run the full comparison grid (5 attention mechanisms x N seeds).
 
-Idempotent and Colab friendly:
+Idempotent and cloud friendly (Google Colab / Alibaba Cloud PAI-DSW):
 
 * finished runs (``results.json`` present) are skipped unless ``--force``;
 * interrupted runs resume from ``last.pt``;
-* ``--time-budget-min`` stops cleanly *between* runs so a free Colab session
-  can be split over several days -- just re-run the same command;
+* ``--time-budget-min`` stops cleanly *between* runs so a short cloud session
+  (Colab free tier, DSW instance) can be split over several days -- just re-run
+  the same command;
 * ``--smoke`` uses a 150-step budget and a separate ``runs_smoke`` directory.
 
 Examples
 --------
 python experiments/run_all.py --smoke
 python experiments/run_all.py --seeds 42 123 2026 --epochs 10 \\
-    --output-dir /content/drive/MyDrive/sigmoid-atten/runs --time-budget-min 300
+    --output-dir /mnt/workspace/sigmoid-atten/runs --time-budget-min 300   # Aliyun DSW
 """
 
 from __future__ import annotations
@@ -66,7 +67,7 @@ def parse_args(argv=None):
         "--backup-dir",
         default=None,
         help="after every run, copy the small artefacts (results.json, metrics.csv, ...) "
-        "here; use a Google Drive path on Colab",
+        "here; use a persistent cloud path (Drive on Colab, /mnt/workspace on DSW)",
     )
     parser.add_argument("--no-collect", action="store_true", help="skip CSV aggregation")
     parser.add_argument("--quiet", action="store_true")
@@ -95,7 +96,10 @@ def main(argv=None) -> int:
     if args.dtype:
         base_cfg["dtype"] = args.dtype
 
-    warning = persistence_warning(base_cfg["project"]["output_dir"])
+    output_dir = resolve_path(
+        base_cfg["project"]["output_dir"], base_cfg["project"].get("root")
+    )
+    warning = persistence_warning(output_dir)
     if warning:
         print("\n" + "!" * 78)
         print("[WARNING] " + warning)
@@ -115,7 +119,7 @@ def main(argv=None) -> int:
     print(
         f"\n=== {total} runs: {len(args.attentions)} attention x {len(args.seeds)} seeds | "
         f"device={device} | epochs={base_cfg['train']['epochs']} | "
-        f"out={base_cfg['project']['output_dir']} ===\n"
+        f"out={output_dir} ===\n"
     )
 
     done, skipped, partial, failed = 0, 0, 0, 0

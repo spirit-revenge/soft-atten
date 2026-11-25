@@ -1,9 +1,9 @@
 project:
   name: sigmoid-attention-study
-  output_dir: /content/drive/MyDrive/sigmoid-atten/runs
+  output_dir: /mnt/workspace/sigmoid-atten/runs
   cache_dir: cache
   tensorboard: false
-  root: /content/drive/MyDrive/sigmoid-atten
+  root: /mnt/workspace/sigmoid-atten
 seed: 123
 device: auto
 dtype: auto

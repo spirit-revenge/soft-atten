@@ -1,0 +1,8 @@
+# Exp 4: temperature-scaled normalised sigmoid * query-side gate
+# output = (R * A) V,  R = sigmoid(Q Wg + bg)
+model:
+  attention_type: gated_sigmoid
+  attn:
+    learnable_temperature: true
+    temperature: 1.0
+    gate_bias_init: 0.0

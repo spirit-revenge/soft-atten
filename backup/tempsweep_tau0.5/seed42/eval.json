@@ -1,0 +1,143 @@
+{
+  "test_loss": 5.316081843209672,
+  "test_ppl": 203.5846406967523,
+  "test_tokens": 285952,
+  "efficiency": {
+    "forward_ms": 7.616111993789673,
+    "forward_backward_ms": 33.4354248046875,
+    "backward_ms": 25.819312810897827,
+    "tokens_per_sec": 122504.79914422258,
+    "peak_memory_mb": 2914.35986328125,
+    "batch_size": 16,
+    "block_size": 256
+  },
+  "attention": {
+    "row_mass": 0.9999517872929573,
+    "entropy": 3.3451468273997307,
+    "entropy_frac": 0.6032533423668801,
+    "weight_mean": 0.007781725985646712,
+    "weight_var": 0.0007350136935430487,
+    "sparsity": 0.46180879466728475,
+    "sparsity_threshold": 0.001,
+    "top1_mass": 0.1737945699132979,
+    "diag_mass": 0.048682843043934554,
+    "head_diversity": 0.42554211476817727,
+    "n_rows": 262144.0,
+    "per_layer": {
+      "0": {
+        "row_mass": 0.9999997243285179,
+        "entropy": 4.147997736930847,
+        "entropy_frac": 0.7480369705860971,
+        "weight_mean": 0.007782098906049468,
+        "weight_var": 0.0002555533696682428,
+        "sparsity": 0.17896137163332929,
+        "sparsity_threshold": 0.001,
+        "top1_mass": 0.06606566347181797,
+        "diag_mass": 0.024019959149882197,
+        "head_diversity": 0.25372530706226826,
+        "n_rows": 65536.0
+      },
+      "1": {
+        "row_mass": 0.9999901875853539,
+        "entropy": 3.375609666109085,
+        "entropy_frac": 0.6087469156590534,
+        "weight_mean": 0.007782024980055219,
+        "weight_var": 0.00057913369581153,
+        "sparsity": 0.4930898465998906,
+        "sparsity_threshold": 0.001,
+        "top1_mass": 0.16310730762779713,
+        "diag_mass": 0.04861290752887726,
+        "head_diversity": 0.4506879597902298,
+        "n_rows": 65536.0
+      },
+      "2": {
+        "row_mass": 0.9998182132840157,
+        "entropy": 2.253360152244568,
+        "entropy_frac": 0.4063639396225047,
+        "weight_mean": 0.007780686542681683,
+        "weight_var": 0.0015928711648320966,
+        "sparsity": 0.7797039343689203,
+        "sparsity_threshold": 0.001,
+        "top1_mass": 0.3409312330186367,
+        "diag_mass": 0.08043971005827188,
+        "head_diversity": 0.4901416040956974,
+        "n_rows": 65536.0
+      },
+      "3": {
+        "row_mass": 0.9999990239739418,
+        "entropy": 3.6036197543144226,
+        "entropy_frac": 0.6498655435998653,
+        "weight_mean": 0.0077820935138004765,
+        "weight_var": 0.0005124965424163395,
+        "sparsity": 0.395480026066999,
+        "sparsity_threshold": 0.001,
+        "top1_mass": 0.12507407553493977,
+        "diag_mass": 0.041658795438706875,
+        "head_diversity": 0.5076135881245136,
+        "n_rows": 65536.0
+      }
+    }
+  },
+  "temperature": {
+    "per_layer": [
+      {
+        "layer": 0,
+        "mean": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "values": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "layer": 1,
+        "mean": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "values": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "layer": 2,
+        "mean": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "values": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "layer": 3,
+        "mean": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "values": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ]
+      }
+    ],
+    "mean": 0.5
+  },
+  "convergence": {
+    "epoch": 8,
+    "global_step": 4712
+  },
+  "checkpoint": "best.pt",
+  "checkpoint_extra": {
+    "val_loss": 5.296902405176407,
+    "val_ppl": 199.71720784284528
+  }
+}

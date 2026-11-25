@@ -1,0 +1,3 @@
+# Baseline: A = softmax(S + M)
+model:
+  attention_type: softmax

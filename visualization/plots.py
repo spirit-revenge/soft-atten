@@ -384,7 +384,7 @@ def fig_temperature_sensitivity(results, out_dir: Path) -> Optional[Path]:
         if ppl is None:
             continue
         if learn is False:
-            tau = float(_dig(res, "config", "model", "attn", "temperature", 1.0))
+            tau = float(_dig(res, "config", "model", "attn", "temperature", default=1.0) or 1.0)
             fixed.setdefault(tau, []).append(ppl)
         elif learn:
             learnable.append(ppl)
@@ -397,8 +397,8 @@ def fig_temperature_sensitivity(results, out_dir: Path) -> Optional[Path]:
     fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.2))
     ax = axes[0]
     xs, ys, errs, labels = [], [], [], []
-    for tau in sorted(fixed):
-        xs.append(tau)
+    for i, tau in enumerate(sorted(fixed)):
+        xs.append(i)
         ys.append(float(np.mean(fixed[tau])))
         errs.append(float(np.std(fixed[tau], ddof=1)) if len(fixed[tau]) > 1 else 0.0)
         labels.append(f"tau={tau:g}")
@@ -419,7 +419,6 @@ def fig_temperature_sensitivity(results, out_dir: Path) -> Optional[Path]:
                 linestyle="--",
                 label=f"learnable tau=softplus(w) (ppl {np.mean(learnable):.1f})",
             )
-        ax.set_xscale("log")
         ax.set_xticks(xs)
         ax.set_xticklabels(labels)
         ax.set_xlabel("temperature tau")
