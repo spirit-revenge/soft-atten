@@ -1,0 +1,6 @@
+# Temperature sensitivity: fixed tau = 0.5
+model:
+  attention_type: temperature_sigmoid
+  attn:
+    learnable_temperature: false
+    temperature: 0.5

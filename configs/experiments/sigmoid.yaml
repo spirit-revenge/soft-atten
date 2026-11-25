@@ -1,0 +1,3 @@
+# Exp 1: A = sigmoid(S + M), no normalisation (masked weights are exactly 0)
+model:
+  attention_type: sigmoid

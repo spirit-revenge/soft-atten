@@ -1,0 +1,8 @@
+# Phase 8: WikiText-103 scalability check (run after the WikiText-2 grid).
+data:
+  name: wikitext-103-raw-v1
+  max_train_tokens: 20000000   # ~20M tokens keeps a free-Colab run affordable
+  max_eval_tokens: 200000
+train:
+  epochs: 1
+  warmup_steps: 200

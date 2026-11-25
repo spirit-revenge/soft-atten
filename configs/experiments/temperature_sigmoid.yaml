@@ -1,0 +1,7 @@
+# Exp 3: A = sigmoid((S + M) / tau) / (sum + eps)
+# Main run uses a learnable per-head tau (softplus-constrained), init 1.0.
+model:
+  attention_type: temperature_sigmoid
+  attn:
+    learnable_temperature: true
+    temperature: 1.0

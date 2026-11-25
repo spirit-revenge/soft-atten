@@ -1,0 +1,83 @@
+# Base configuration -- identical architecture / optimisation for all 5 mechanisms.
+# Everything here is copied into each run's config.yaml, so a run is fully
+# reproducible from its own directory.
+
+project:
+  name: sigmoid-attention-study
+  output_dir: runs          # override with --output-dir (e.g. a Google Drive path)
+  cache_dir: cache          # tokenised .npy cache (safe to delete)
+  tensorboard: false
+
+seed: 42
+device: auto                # auto | cuda | mps | cpu
+dtype: auto                 # auto (= bf16 if supported else fp16) | fp16 | bf16 | fp32
+
+model:
+  d_model: 256
+  n_layers: 4
+  n_heads: 4                # head dim = 256 / 4 = 64
+  d_ff: 1024
+  max_seq_len: 256
+  dropout: 0.1
+  attention_dropout: 0.1
+  emb_dropout: 0.1
+  pos_emb: learned          # learned | sinusoidal
+  tie_embeddings: true
+  qkv_bias: true
+  out_bias: true
+  init_std: 0.02
+  ln_eps: 1.0e-5
+  attention_type: softmax   # replaced by --attention
+  attn:
+    temperature: 1.0        # fixed tau (used when learnable_temperature = false)
+    learnable_temperature: true
+    tau_min: 0.05           # numerical floor for softplus(tau)
+    eps: 1.0e-6             # normalisation epsilon
+    mask_value: -10000.0    # additive causal mask (sigmoid -> exactly 0)
+    gate_bias_init: 0.0     # R = sigmoid(Q Wg + bg) starts at 0.5
+    gate_init_std: 0.02
+
+data:
+  path: Salesforce/wikitext
+  name: wikitext-2-raw-v1
+  tokenizer: gpt2
+  block_size: 256           # must be <= model.max_seq_len
+  batch_size: 16
+  add_eos: true             # append <|endoftext|> after every document
+  cache: true
+  cache_dir: cache
+  max_train_tokens: null    # e.g. 700000 for a fast smoke test
+  max_eval_tokens: null
+  hf_cache_dir: null        # set to a Drive path to persist the HF download
+  synthetic_vocab_size: 1024
+  synthetic_train_tokens: 200000
+  synthetic_eval_tokens: 40000
+
+train:
+  epochs: 10
+  max_steps: null           # hard budget in optimizer steps (smoke test)
+  max_seconds: null         # graceful stop, resumable (Colab time budget)
+  lr: 3.0e-4
+  min_lr_ratio: 0.1
+  warmup_steps: 100
+  lr_schedule: cosine       # cosine | linear | constant
+  weight_decay: 0.01
+  betas: [0.9, 0.95]
+  grad_clip: 1.0
+  grad_accum_steps: 1
+  log_every: 20
+  checkpoint_every_steps: null   # periodic step checkpoints (Drive I/O heavy)
+  checkpoint_every_epochs: 1
+  keep_epoch_checkpoints: 1
+  save_optimizer: true      # last.pt keeps AdamW state so runs can resume
+  early_stop_patience: 0    # 0 disables early stopping
+  allow_tf32: true
+
+eval:
+  batch_size: 32
+  max_batches: null
+  attention_batches: 8
+  attention_batch_size: 8
+  sparsity_threshold: 1.0e-3
+  latency_warmup: 10
+  latency_iters: 50

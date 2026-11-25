@@ -1,0 +1,29 @@
+{
+  "epoch": 1,
+  "global_step": 446,
+  "best_val_loss": 6.259195155119285,
+  "best_epoch": 1,
+  "train_seconds": 120.01198863983154,
+  "tokens_seen": 1826816,
+  "nan_events": 0,
+  "skipped_steps": 0,
+  "completed": false,
+  "stop_reason": "time_budget",
+  "history": [
+    {
+      "epoch": 1,
+      "global_step": 446,
+      "train_loss": 7.147371519841421,
+      "val_loss": 6.259195155119285,
+      "val_ppl": 522.7979994412548,
+      "grad_norm": 0.7622390985488892,
+      "lr": 0.00029762795642779245,
+      "epoch_seconds": 120.01295304298401,
+      "train_seconds": 120.01198863983154,
+      "tokens_seen": 1826816,
+      "best_val_loss": 6.259195155119285,
+      "peak_mem_mb": 2549.3466796875
+    }
+  ],
+  "peak_mem_mb": 2549.3466796875
+}
